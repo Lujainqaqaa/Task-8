@@ -1,0 +1,39 @@
+<section class="hero">
+  <p class="eyebrow">CIRCUIT SUPPLY</p>
+  <h1>{{ offers() ? 'Special offers' : 'Electronics' }}</h1>
+  <p>{{ offers() ? 'Explore discounted devices and accessories.' : 'Shop laptops, phones, tablets and accessories.' }}</p>
+</section>
+<section aria-label="Product catalog">
+  <div class="filters">
+    <nav aria-label="Product categories">
+      <a [routerLink]="[]" [class.selected]="!category()">All</a>
+      @for (entry of categories; track entry[0]) {
+        <a [routerLink]="[]" [queryParams]="{category: entry[0]}" [class.selected]="category() === entry[0]">{{ entry[1] }}</a>
+      }
+    </nav>
+    <input #term type="search" aria-label="Search products" placeholder="Search products" (input)="search.set(term.value)">
+  </div>
+  @if (loading()) { <p role="status">Loading products…</p> }
+  @else if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @else {
+    <p class="muted">{{ visible().length }} products</p>
+    <div class="grid">
+      @for (product of visible(); track product.id) {
+        <article class="card">
+          <a class="image" [routerLink]="['/product', product.id]" [attr.aria-label]="product.title">
+            <img [src]="product.thumbnail" alt="" loading="lazy">
+            @if (product.discountPercentage) { <span class="discount">{{ product.discountPercentage }}% off</span> }
+          </a>
+          <div class="card-body">
+            <p class="muted">{{ label(product) }} · {{ product.brand || 'Brand unavailable' }}</p>
+            <h2><a [routerLink]="['/product', product.id]">{{ product.title }}</a></h2>
+            <p class="rating">★ {{ product.rating }} / 5</p>
+            <p class="price">{{ price(product) | currency }}
+              @if (product.discountPercentage) { <del>{{ product.price | currency }}</del> }
+            </p>
+          </div>
+        </article>
+      } @empty { <p>No products match your selection.</p> }
+    </div>
+  }
+</section>

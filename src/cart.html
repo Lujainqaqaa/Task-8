@@ -1,0 +1,50 @@
+<h1>{{ checkout ? 'Checkout' : 'Shopping cart' }}</h1>
+@if (store.lines().length) {
+  <div class="checkout-layout">
+    <section class="panel" aria-label="Order summary">
+      <h2>Order summary</h2>
+      @for (line of store.lines(); track line.product.id) {
+        <article class="line">
+          <img [src]="line.product.thumbnail" alt="">
+          <div>
+            <a [routerLink]="['/product', line.product.id]"><strong>{{ line.product.title }}</strong></a>
+            <p class="muted">{{ price(line.product) | currency }} each</p>
+            @if (checkout) { <p>Quantity {{ line.quantity }}</p> }
+            @else {
+              <div class="quantity">
+                <button type="button" [attr.aria-label]="'Decrease ' + line.product.title" (click)="store.change(line.product, -1)">−</button>
+                <span>{{ line.quantity }}</span>
+                <button type="button" [attr.aria-label]="'Increase ' + line.product.title" [disabled]="line.product.stock !== undefined && line.quantity >= line.product.stock" (click)="store.change(line.product, 1)">+</button>
+                <button type="button" class="remove" (click)="store.remove(line.product.id)">Remove</button>
+              </div>
+            }
+          </div>
+          <strong>{{ subtotal(line.product, line.quantity) | currency }}</strong>
+        </article>
+      }
+      <p class="total"><strong>Grand total</strong><strong>{{ store.total() | currency }}</strong></p>
+      @if (!checkout) { <a class="button" routerLink="/checkout">Go to checkout</a> }
+    </section>
+    @if (checkout) {
+      <form class="panel" [formGroup]="form" (ngSubmit)="submit()">
+        <h2>Delivery information</h2>
+        <p class="muted">Demo checkout. Use sample contact and address details.</p>
+        <fieldset [disabled]="pending()">
+          <label>Customer name<input formControlName="name" autocomplete="name" required></label>
+          @if (form.controls.name.touched && form.controls.name.invalid) { <small class="error">Enter a full name.</small> }
+          <label>Email<input formControlName="email" type="email" autocomplete="email" required></label>
+          @if (form.controls.email.touched && form.controls.email.invalid) { <small class="error">Enter a valid email.</small> }
+          <label>Phone number<input formControlName="phone" type="tel" autocomplete="tel" required></label>
+          @if (form.controls.phone.touched && form.controls.phone.invalid) { <small class="error">Enter a phone number with at least seven digits.</small> }
+          <label>Delivery address<textarea formControlName="address" autocomplete="street-address" rows="3" required></textarea></label>
+          @if (form.controls.address.touched && form.controls.address.invalid) { <small class="error">Enter a delivery address.</small> }
+          <button class="button" type="submit">{{ pending() ? 'Submitting…' : 'Place order' }}</button>
+        </fieldset>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      </form>
+    }
+  </div>
+} @else {
+  <p>Your cart is empty.</p>
+  <a routerLink="/" class="button">Browse electronics</a>
+}

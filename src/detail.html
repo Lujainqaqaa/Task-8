@@ -1,0 +1,27 @@
+<a class="back" routerLink="/">← Electronics</a>
+@if (loading()) { <p role="status">Loading product…</p> }
+@else if (item(); as product) {
+  <article class="detail">
+    <div class="image detail-image"><img [src]="product.images[0] || product.thumbnail" [alt]="product.title"></div>
+    <div>
+      <p class="eyebrow">{{ label(product) }} · {{ product.brand || 'Brand unavailable' }}</p>
+      <h1>{{ product.title }}</h1>
+      <p class="rating">★ {{ product.rating }} / 5</p>
+      <p class="price">{{ price(product) | currency }}
+        @if (product.discountPercentage) { <del>{{ product.price | currency }}</del> <span class="sale">{{ product.discountPercentage }}% off</span> }
+      </p>
+      <p>{{ product.description }}</p>
+      @if (product.stock !== undefined) { <p>{{ product.stock }} in stock</p> }
+      <button class="button" [disabled]="product.stock === 0" (click)="store.change(product, 1)">Add to cart</button>
+      <a class="back" routerLink="/cart">View cart</a>
+      @if (product.dimensions || product.weight !== undefined || product.warrantyInformation) {
+        <h2>Specifications</h2>
+        <dl>
+          @if (product.dimensions; as size) { <dt>Dimensions (W × H × D)</dt><dd>{{ size.width }} × {{ size.height }} × {{ size.depth }}</dd> }
+          @if (product.weight !== undefined) { <dt>Weight</dt><dd>{{ product.weight }}</dd> }
+          @if (product.warrantyInformation) { <dt>Warranty</dt><dd>{{ product.warrantyInformation }}</dd> }
+        </dl>
+      }
+    </div>
+  </article>
+} @else { <p class="error" role="alert">This product could not be loaded.</p> }
